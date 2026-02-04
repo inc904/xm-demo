@@ -1,0 +1,9 @@
+{
+  "type": "module",
+  "dependencies": {
+    "express": "^5.2.1",
+    "cors": "^2.8.6",
+    "@types/express": "^5.0.6",
+    "@types/cors": "^2.8.19"
+  }
+}

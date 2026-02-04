@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <script>
+      //   const sse = new EventSource('http://localhost:3000/sse')
+      //   sse.onmessage = function (event) {
+      //     console.log(event.data)
+      //   }
+    </script>
+    <script>
+      fetch('http://localhost:3000/sse', {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        method: 'POST',
+        body: JSON.stringify({ message: 'Hello, world!' }),
+      }).then(async (response) => {
+        const reader = response.body.getReader() // 获取流
+        const decoder = new TextDecoder() // 解码ASCII码值
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          console.log(value) // value是ASCII码
+          const text = decoder.decode(value, { stream: true })
+          console.log(text)
+        }
+      })
+      let a = [1]
+      let b = a[Symbol.iterator]()
+      console.log(b.next())
+      console.log(b.next())
+      /* 
+        现如今基本上都是通过fetch去魔改实现，将get请求修改成post请求也能传输数据。目前为止，没有更好的解决方法了。
+        在这段魔改的代码中，我们做了什么？
+
+        首先是设置请求头接收的内容类型以及请求方式。
+        当接收到数据时，通过getReader()方法获取流，获取流得到的是一个Promise，
+        因此需要通过await操作符去等待Promise兑现并获取它兑现之后值，通过read()方法去读取数据中的每一个流。
+        此时每一个流返回的是一个迭代器，迭代器是一个对象，内部有一个next()方法，该方法返回具有两个属性的对象：
+        （1）value：迭代序列的下一个值。
+        （2）done：如果已经迭代到序列中的最后一个值，则它为 true。如果 value 和 done 一起出现，则它就是迭代器的返回值。
+
+        所以迭代器对象可以通过重复调用next()方法显式地迭代。
+        在while循环中持续调用reader.read()方法，这个方法返回的Promise在每次兑现时都提供一个类似迭代器next()方法的对象——包含value（当前数据块）和done（流是否结束）两个属性。
+        通过循环判断done是否为false，我们可以持续读取Uint8Array格式的数据块，然后使用TextDecoder将其解码为可读文本，实现了对服务器推送数据流的实时逐块处理。
+        这种显式迭代的核心优势在于按需、增量地处理数据，避免了等待整个响应体完全到达才能开始处理。每次调用reader.read()都明确请求下一个数据块，直到done变为true表示流已结束。
+        这与传统的一次性接收完整响应形成对比，特别适合处理SSE这种持续、长时间的数据流连接，确保了在处理服务器实时推送时内存使用的高效性和响应的即时性。
+
+        作者：XiaoYu2002
+        链接：https://juejin.cn/post/7592922036093108239
+        来源：稀土掘金
+        著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。
+      */
+    </script>
+  </body>
+</html>
