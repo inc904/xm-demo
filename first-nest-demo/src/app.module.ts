@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+
+import { UserModule } from './user/user.module';
+import { ResponseModule } from './response/response.module';
+import { ScoreModule } from './score/score.module';
+
+@Module({
+  imports: [UserModule, ResponseModule, ScoreModule],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
